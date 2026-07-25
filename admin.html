@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel · Desa Saptorenggo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hijau: #1E4438;
+            --hijau-tua: #10241C;
+            --karat: #C1502C;
+            --emas: #D6A247;
+            --krem: #F6EFDD;
+            --krem-terang: #FCF8ED;
+            --tinta: #201F19;
+            --putih: #FFFFFF;
+            --danger: #c0392b;
+            --success: #1F9D55;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--krem);
+            color: var(--tinta);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1, h2, h3 { font-family: 'Fraunces', serif; font-weight: 600; }
+
+        .admin-header {
+            background: var(--hijau);
+            color: var(--putih);
+            padding: 20px 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        .admin-header h1 { font-size: 24px; }
+        .admin-header .badge {
+            background: var(--emas);
+            color: var(--hijau-tua);
+            padding: 5px 15px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            text-decoration: none;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .btn-primary { background: var(--emas); color: var(--hijau-tua); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--karat); color: var(--karat); }
+        .btn-sm { padding: 6px 14px; font-size: 12px; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+        .card {
+            background: var(--putih);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border: 1px solid rgba(32,31,25,0.1);
+        }
+        .card h3 {
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: var(--hijau);
+        }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 2px solid rgba(32,31,25,0.15);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: var(--krem-terang);
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--karat);
+        }
+        .form-group textarea { min-height: 80px; resize: vertical; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+        .menu-grid-admin {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .menu-item-admin {
+            background: var(--krem-terang);
+            border: 1px solid rgba(32,31,25,0.1);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+        .menu-item-admin .info { flex: 1; }
+        .menu-item-admin .info .name { font-weight: 700; font-size: 14px; }
+        .menu-item-admin .info .tag { font-size: 12px; opacity: 0.6; }
+        .menu-item-admin .info .contact-flags { font-size: 12px; margin-top: 4px; display:flex; gap:10px; }
+        .menu-item-admin .actions { display: flex; gap: 8px; }
+        .menu-item-admin .thumb-preview {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            object-fit: cover;
+            border: 1px solid rgba(32,31,25,0.1);
+            flex-shrink: 0;
+            background: #f0f0f0;
+        }
+
+        .empty-state { text-align: center; padding: 40px 20px; color: #888; }
+        .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+
+        .tab-nav {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(32,31,25,0.1);
+            padding-bottom: 12px;
+        }
+        .tab-nav button {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            border-radius: 999px;
+            transition: background 0.2s, color 0.2s;
+            color: var(--tinta);
+            opacity: 0.6;
+        }
+        .tab-nav button.active {
+            background: var(--hijau);
+            color: var(--putih);
+            opacity: 1;
+        }
+        .tab-nav button:hover { opacity: 1; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--hijau-tua);
+            color: var(--putih);
+            padding: 16px 24px;
+            border-radius: 12px;
+            font-weight: 600;
+            z-index: 999;
+            animation: slideUp 0.4s ease;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+            max-width: 90%;
+        }
+        .toast.success { background: var(--success); }
+        .toast.error { background: var(--danger); }
+        .toast.warning { background: #f39c12; }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(16,36,28,0.55);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--putih);
+            border-radius: 18px;
+            padding: 30px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal h2 { margin-bottom: 20px; }
+        .modal .btn-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        .image-preview-container {
+            margin-top: 10px;
+            position: relative;
+            display: inline-block;
+        }
+        .image-preview-container img {
+            max-width: 150px;
+            max-height: 150px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+        }
+        .image-preview-container .remove-image {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 14px;
+            line-height: 24px;
+            text-align: center;
+        }
+        .help-text {
+            font-size: 12px;
+            opacity: 0.6;
+            margin-top: 4px;
+        }
+        .help-text a { color: var(--karat); text-decoration: underline; }
+
+        .stat-box {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            background: var(--krem-terang);
+            padding: 16px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .stat-item .num {
+            font-family: 'Fraunces', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--hijau);
+        }
+        .stat-item .label { font-size: 12px; opacity: 0.6; }
+
+        .compress-progress {
+            margin-top: 8px;
+            padding: 8px 12px;
+            background: #f0f0f0;
+            border-radius: 6px;
+            font-size: 13px;
+            display: none;
+        }
+        .compress-progress.active { display: block; }
+        .compress-progress .bar {
+            height: 4px;
+            background: var(--hijau);
+            border-radius: 2px;
+            margin-top: 4px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .size-info {
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+        .size-info .original { color: var(--danger); }
+        .size-info .compressed { color: var(--success); }
+
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .menu-grid-admin { grid-template-columns: 1fr; }
+            .admin-header { flex-direction: column; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="admin-header">
+            <div>
+                <h1>🛠️ Admin Panel · Desa Saptorenggo</h1>
+                <span style="font-size:13px; opacity:0.8;">Kelola konten website + kompres gambar otomatis</span>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="badge">✨ Edit & Simpan</span>
+                <a href="index.html" target="_blank" class="btn btn-primary btn-sm">🔗 Lihat Website</a>
+            </div>
+        </div>
+
+        <!-- Statistik -->
+        <div class="stat-box" id="stat-box">
+            <div class="stat-item"><div class="num" id="stat-umkm">0</div><div class="label">UMKM Terdaftar</div></div>
+            <div class="stat-item"><div class="num" id="stat-perangkat">0</div><div class="label">Perangkat Desa</div></div>
+            <div class="stat-item"><div class="num" id="stat-layanan">0</div><div class="label">Layanan</div></div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tab-nav">
+            <button class="active" data-tab="umkm">🏪 UMKM Desa</button>
+            <button data-tab="struktur">👔 Struktur Desa</button>
+            <button data-tab="layanan">📋 Layanan</button>
+            <button data-tab="umum">⚙️ Info Umum</button>
+        </div>
+
+        <!-- TAB: UMKM -->
+        <div class="tab-content active" id="tab-umkm">
+            <div class="card">
+                <h3>
+                    <span>🏪 Daftar UMKM</span>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('umkm')">+ Tambah UMKM</button>
+                </h3>
+                <div id="umkm-list" class="menu-grid-admin"></div>
+            </div>
+        </div>
+
+        <!-- TAB: Struktur -->
+        <div class="tab-content" id="tab-struktur">
+            <div class="card">
+                <h3>
+                    <span>👤 Kepala Desa</span>
+                    <button class="btn btn-primary btn-sm" onclick="editKades()">✏️ Edit</button>
+                </h3>
+                <div id="kades-display"></div>
+            </div>
+            <div class="card">
+                <h3>
+                    <span>👔 Perangkat Desa</span>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('perangkat')">+ Tambah Perangkat</button>
+                </h3>
+                <div id="perangkat-list"></div>
+            </div>
+        </div>
+
+        <!-- TAB: Layanan -->
+        <div class="tab-content" id="tab-layanan">
+            <div class="card">
+                <h3>
+                    <span>📋 Layanan Masyarakat</span>
+                    <button class="btn btn-primary btn-sm" onclick="openModal('layanan')">+ Tambah Layanan</button>
+                </h3>
+                <div id="layanan-list"></div>
+            </div>
+            <div class="card">
+                <h3>📱 Nomor WhatsApp Kantor Desa</h3>
+                <div class="form-group">
+                    <label>Nomor WhatsApp (contoh: 6281234567890)</label>
+                    <input type="text" id="wa-number" placeholder="6281234567890">
+                    <div class="help-text">Nomor ini dipakai untuk tombol "Hubungi Kantor Desa" dan tombol layanan &mdash; berbeda dari nomor WhatsApp masing-masing UMKM.</div>
+                    <button class="btn btn-success btn-sm" style="margin-top:10px;" onclick="saveWANumber()">💾 Simpan Nomor WA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB: Umum -->
+        <div class="tab-content" id="tab-umum">
+            <div class="card">
+                <h3>📝 Edit Info Desa</h3>
+                <div class="form-group">
+                    <label>Deskripsi Hero</label>
+                    <textarea id="hero-desc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Deskripsi UMKM</label>
+                    <textarea id="umkm-desc" rows="3"></textarea>
+                </div>
+                <button class="btn btn-success" onclick="saveUmum()">💾 Simpan Perubahan</button>
+            </div>
+            <div class="card">
+                <h3>🔄 Reset Data</h3>
+                <p style="margin-bottom:12px; opacity:0.7;">Kembalikan semua data ke default (akan menghapus semua perubahan Anda, termasuk semua UMKM).</p>
+                <button class="btn btn-danger" onclick="resetData()">⚠️ Reset ke Default</button>
+            </div>
+            <div class="card">
+                <h3>📤 Export / Backup Data</h3>
+                <p style="margin-bottom:12px; opacity:0.7;">Download backup data atau restore dari file backup.</p>
+                <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" onclick="exportData()">📥 Download Backup</button>
+                    <button class="btn btn-outline btn-sm" onclick="document.getElementById('restore-input').click()">📤 Restore Backup</button>
+                    <input type="file" id="restore-input" accept=".json" style="display:none;" onchange="restoreData(event)">
+                </div>
+            </div>
+            <div class="card">
+                <h3>📊 Info Storage</h3>
+                <div id="storage-info" style="font-size:13px; opacity:0.7;"></div>
+            </div>
+        </div>
+
+        <!-- Modal -->
+        <div class="modal-overlay" id="modal">
+            <div class="modal">
+                <h2 id="modal-title">Tambah Item</h2>
+                <div id="modal-body"></div>
+                <div class="btn-row">
+                    <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+                    <button class="btn btn-success" id="modal-save-btn" onclick="saveModal()">💾 Simpan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast -->
+        <div id="toast" class="toast" style="display:none;"></div>
+    </div>
+
+    <script>
+        // ============================================================
+        // 1. DATA DEFAULT
+        // ============================================================
+        const DEFAULT_DATA = {
+            umkm: [],
+            perangkat: [
+                { id: 1, role: "Sekretaris Desa", name: "Adi Sudiar Dwi Yanto, S.E." },
+                { id: 2, role: "Ketua BPD", name: "Badan Permusyawaratan Desa" },
+                { id: 3, role: "Kaur Pemerintahan", name: "Lengkapi nama pejabat" },
+                { id: 4, role: "Kaur Pembangunan", name: "Lengkapi nama pejabat" },
+                { id: 5, role: "Kaur Pemberdayaan Masyarakat", name: "Lengkapi nama pejabat" },
+                { id: 6, role: "Kaur Kesejahteraan Rakyat", name: "Lengkapi nama pejabat" },
+                { id: 7, role: "Kaur Umum", name: "Lengkapi nama pejabat" },
+                { id: 8, role: "Kepala Dusun", name: "Lengkapi nama pejabat" },
+                { id: 9, role: "Staf Administrasi", name: "Lengkapi nama pejabat" }
+            ],
+            layanan: [
+                { id: 1, icon: "📄", title: "Surat Keterangan Domisili", desc: "Pengajuan surat keterangan tempat tinggal untuk keperluan administrasi." },
+                { id: 2, icon: "💼", title: "Surat Keterangan Usaha", desc: "Untuk warga yang membutuhkan legalitas usaha kecil atau UMKM." },
+                { id: 3, icon: "👤", title: "Surat Pengantar KTP/KK", desc: "Pengantar RT/RW untuk pembuatan atau perubahan data kependudukan." },
+                { id: 4, icon: "💬", title: "Pengaduan Warga", desc: "Sampaikan keluhan atau laporan terkait fasilitas dan pelayanan desa." },
+                { id: 5, icon: "🏺", title: "Surat Keterangan Tidak Mampu", desc: "Untuk keperluan bantuan sosial, beasiswa, atau keringanan biaya." },
+                { id: 6, icon: "📋", title: "Layanan Administrasi Lainnya", desc: "Konsultasi kebutuhan administrasi desa lain di luar daftar di atas." }
+            ],
+            kades: { name: "(Nama Kepala Desa)", photo: "KS", imageUrl: null },
+            umum: {
+                heroDesc: "Desa agraris di kaki jalur Tumpang, dikenal dengan wisata kuliner, kerajinan, dan warganya yang mayoritas bekerja sebagai pertukangan dan wiraswasta.",
+                umkmDesc: "Direktori usaha mikro, kecil, dan menengah milik warga Saptorenggo. Hubungi langsung pelaku usaha melalui WhatsApp atau kunjungi lokasinya via Google Maps."
+            },
+            waNumber: "6281234567890"
+        };
+
+        // ============================================================
+        // 2. STORAGE HELPERS
+        // ============================================================
+        function loadData() {
+            try {
+                const raw = localStorage.getItem('saptorenggo_data');
+                if (raw) {
+                    const data = JSON.parse(raw);
+                    if (data.umkm) {
+                        data.umkm = data.umkm.map(item => ({
+                            ...item,
+                            imageUrl: item.imageUrl || null,
+                            mapsUrl: item.mapsUrl || '',
+                            waNumber: item.waNumber || ''
+                        }));
+                    }
+                    if (data.perangkat) {
+                        data.perangkat = data.perangkat.map(item => ({
+                            ...item,
+                            imageUrl: item.imageUrl || null
+                        }));
+                    }
+                    if (data.kades) {
+                        data.kades = { photo: 'KS', imageUrl: null, ...data.kades };
+                    }
+                    return { ...DEFAULT_DATA, ...data, umkm: data.umkm || DEFAULT_DATA.umkm };
+                }
+            } catch (e) { console.warn('Load data error', e); }
+            return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        }
+
+        function getStorageSize() {
+            let total = 0;
+            for (let key in localStorage) {
+                if (localStorage.hasOwnProperty(key)) {
+                    total += localStorage[key].length * 2; // UTF-16
+                }
+            }
+            return total;
+        }
+
+        function saveData(data) {
+            try {
+                localStorage.setItem('saptorenggo_data', JSON.stringify(data));
+                updateStats(data);
+                updateStorageInfo();
+                return true;
+            } catch (e) {
+                if (e.name === 'QuotaExceededError') {
+                    showToast('❌ Storage penuh! Kompres gambar lebih kecil atau hapus data lama.', 'error');
+                    console.error('QuotaExceededError:', e);
+                } else {
+                    showToast('❌ Gagal menyimpan data: ' + e.message, 'error');
+                }
+                return false;
+            }
+        }
+
+        function updateStorageInfo() {
+            const el = document.getElementById('storage-info');
+            if (!el) return;
+            const size = getStorageSize();
+            const mb = (size / 1024 / 1024).toFixed(2);
+            const maxMB = 5;
+            const percent = Math.min((size / (maxMB * 1024 * 1024)) * 100, 100);
+            el.innerHTML = `
+                <div style="display:flex; gap:20px; flex-wrap:wrap;">
+                    <span>📦 Data terpakai: <strong>${mb} MB</strong> dari ${maxMB} MB</span>
+                    <span style="color:${percent > 80 ? 'var(--danger)' : 'var(--success)'};">${percent.toFixed(0)}%</span>
+                </div>
+                <div style="width:100%;height:6px;background:#eee;border-radius:3px;margin-top:6px;">
+                    <div style="width:${percent}%;height:100%;background:${percent > 80 ? 'var(--danger)' : 'var(--hijau)'};border-radius:3px;transition:width 0.3s;"></div>
+                </div>
+                <div style="margin-top:6px;font-size:12px;opacity:0.6;">
+                    💡 Tips: Kompres gambar atau hapus UMKM yang tidak aktif
+                </div>
+            `;
+        }
+
+        let data = loadData();
+        let currentModalType = null;
+        let currentEditId = null;
+        let tempCompressedImage = null;
+        let isCompressing = false;
+
+        // ============================================================
+        // 3. TOAST
+        // ============================================================
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+            clearTimeout(toast._hide);
+            toast._hide = setTimeout(() => { toast.style.display = 'none'; }, 5000);
+        }
+
+        // ============================================================
+        // 4. STATS
+        // ============================================================
+        function updateStats(d) {
+            document.getElementById('stat-umkm').textContent = (d.umkm || []).length;
+            document.getElementById('stat-perangkat').textContent = (d.perangkat || []).length;
+            document.getElementById('stat-layanan').textContent = (d.layanan || []).length;
+        }
+
+        // ============================================================
+        // 5. TABS
+        // ============================================================
+        document.querySelectorAll('.tab-nav button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.tab-nav button').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.dataset.tab;
+                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                document.getElementById(`tab-${tabId}`).classList.add('active');
+                renderAll();
+            });
+        });
+
+        // ============================================================
+        // 6. RENDER FUNCTIONS
+        // ============================================================
+        function renderUMKM() {
+            const container = document.getElementById('umkm-list');
+            if (!data.umkm || data.umkm.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">🏪</div><p>Belum ada UMKM terdaftar. Klik "Tambah UMKM" untuk menambahkan.</p></div>`;
+                return;
+            }
+            container.innerHTML = data.umkm.map(item => {
+                const hasImage = item.imageUrl && item.imageUrl.length > 0;
+                const hasMaps = item.mapsUrl && item.mapsUrl.trim().length > 0;
+                const hasWa = item.waNumber && item.waNumber.trim().length > 0;
+                return `
+                    <div class="menu-item-admin">
+                        <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                            ${hasImage ? `<img src="${item.imageUrl}" class="thumb-preview" alt="${item.name}">` : `<div class="thumb-preview" style="display:flex;align-items:center;justify-content:center;background:${item.color || '#ccc'};color:white;font-weight:700;font-size:14px;">${(item.name||'??').substring(0,2)}</div>`}
+                            <div class="info">
+                                <div class="name">${item.name}</div>
+                                <div class="tag">${item.category || 'UMKM Warga'}</div>
+                                <div class="contact-flags">
+                                    <span style="color:${hasMaps ? 'var(--success)' : '#999'};">${hasMaps ? '📍 Maps ✔' : '📍 Maps —'}</span>
+                                    <span style="color:${hasWa ? 'var(--success)' : '#999'};">${hasWa ? '💬 WA ✔' : '💬 WA —'}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn btn-primary btn-sm" onclick="editUMKM(${item.id})">✏️</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteUMKM(${item.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPerangkat() {
+            const container = document.getElementById('perangkat-list');
+            if (!data.perangkat || data.perangkat.length === 0) {
+                container.innerHTML = `<div class="empty-state"><p>Belum ada perangkat desa.</p></div>`;
+                return;
+            }
+            container.innerHTML = data.perangkat.map(item => {
+                const hasImage = item.imageUrl && item.imageUrl.length > 0;
+                return `
+                <div class="menu-item-admin">
+                    <div style="display:flex; align-items:center; gap:12px; flex:1;">
+                        ${hasImage ? `<img src="${item.imageUrl}" class="thumb-preview" style="border-radius:50%;" alt="${item.name}">` : `<div class="thumb-preview" style="border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--hijau);color:var(--emas);font-weight:700;font-size:14px;">${(item.name||'??').substring(0,2)}</div>`}
+                        <div class="info">
+                            <div class="name">${item.role}</div>
+                            <div class="tag">${item.name}</div>
+                        </div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="editPerangkat(${item.id})">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePerangkat(${item.id})">🗑️</button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+        }
+
+        function renderLayanan() {
+            const container = document.getElementById('layanan-list');
+            if (!data.layanan || data.layanan.length === 0) {
+                container.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>Belum ada layanan.</p></div>`;
+                return;
+            }
+            container.innerHTML = data.layanan.map(item => `
+                <div class="menu-item-admin">
+                    <div class="info">
+                        <div class="name">${item.icon || '📄'} ${item.title}</div>
+                        <div class="tag">${item.desc || ''}</div>
+                    </div>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="editLayanan(${item.id})">✏️</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteLayanan(${item.id})">🗑️</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderKades() {
+            const container = document.getElementById('kades-display');
+            const hasImage = data.kades.imageUrl && data.kades.imageUrl.length > 0;
+            const avatar = hasImage
+                ? `<img src="${data.kades.imageUrl}" alt="${data.kades.name}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;border:1px solid rgba(32,31,25,0.1);">`
+                : `<div style="width:80px;height:80px;border-radius:50%;background:var(--hijau);display:flex;align-items:center;justify-content:center;font-size:32px;color:var(--emas);font-weight:700;font-family:'Fraunces',serif;">${data.kades.photo || 'KS'}</div>`;
+            container.innerHTML = `
+                <div style="display:flex; align-items:center; gap:20px; padding:10px 0;">
+                    ${avatar}
+                    <div>
+                        <div style="font-size:13px;opacity:0.6;text-transform:uppercase;letter-spacing:0.05em;">Kepala Desa</div>
+                        <div style="font-size:24px;font-family:'Fraunces',serif;font-weight:600;">${data.kades.name}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderWA() {
+            document.getElementById('wa-number').value = data.waNumber || '6281234567890';
+        }
+
+        function renderUmum() {
+            document.getElementById('hero-desc').value = data.umum?.heroDesc || '';
+            document.getElementById('umkm-desc').value = data.umum?.umkmDesc || '';
+        }
+
+        function renderAll() {
+            renderUMKM();
+            renderPerangkat();
+            renderLayanan();
+            renderKades();
+            renderWA();
+            renderUmum();
+            updateStats(data);
+            updateStorageInfo();
+        }
+
+        // ============================================================
+        // 7. KOMPRES GAMBAR (Tanpa Library Eksternal)
+        // ============================================================
+        function compressImage(file, maxWidth = 500, maxHeight = 400, quality = 0.7) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = (maxWidth / width) * height;
+                            width = maxWidth;
+                        }
+                        if (height > maxHeight) {
+                            width = (maxHeight / height) * width;
+                            height = maxHeight;
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = Math.round(width);
+                        canvas.height = Math.round(height);
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                        const compressed = canvas.toDataURL('image/jpeg', quality);
+                        const originalSize = file.size;
+                        const compressedSize = compressed.length;
+                        const ratio = (compressedSize / originalSize * 100).toFixed(1);
+
+                        console.log(`📸 Kompresi: ${(originalSize/1024).toFixed(0)}KB → ${(compressedSize/1024).toFixed(0)}KB (${ratio}%)`);
+
+                        resolve({
+                            dataUrl: compressed,
+                            originalSize: originalSize,
+                            compressedSize: compressedSize,
+                            width: canvas.width,
+                            height: canvas.height
+                        });
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // ============================================================
+        // 8. MODAL - UPLOAD GAMBAR DENGAN KOMPRESI
+        // ============================================================
+        function openModal(type, editId = null) {
+            currentModalType = type;
+            currentEditId = editId;
+            tempCompressedImage = null;
+            isCompressing = false;
+
+            const modal = document.getElementById('modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            let html = '';
+
+            if (type === 'umkm') {
+                const item = editId ? data.umkm.find(i => i.id === editId) : null;
+                title.textContent = editId ? '✏️ Edit UMKM' : '➕ Tambah UMKM';
+                const hasImage = item?.imageUrl && item.imageUrl.length > 0;
+
+                html = `
+                    <div class="form-group">
+                        <label>Nama Usaha <span style="color:red;">*</span></label>
+                        <input type="text" id="f-umkm-name" value="${item ? item.name : ''}" placeholder="Contoh: Warung Bu Sri">
+                    </div>
+                    <div class="form-group">
+                        <label>Kategori</label>
+                        <input type="text" id="f-umkm-category" value="${item ? (item.category || '') : 'UMKM Warga'}" placeholder="Contoh: Kuliner, Kerajinan, Jasa">
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi Singkat</label>
+                        <textarea id="f-umkm-desc" rows="2" placeholder="Ceritakan singkat produk/jasa yang ditawarkan">${item ? (item.desc || '') : ''}</textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Link Google Maps</label>
+                        <input type="text" id="f-umkm-maps" value="${item ? (item.mapsUrl || '') : ''}" placeholder="https://maps.app.goo.gl/...">
+                        <div class="help-text">Buka lokasi di Google Maps → tombol Bagikan → salin link, lalu tempel di sini.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Nomor WhatsApp</label>
+                        <input type="text" id="f-umkm-wa" value="${item ? (item.waNumber || '') : ''}" placeholder="6281234567890">
+                        <div class="help-text">Gunakan format 62xxxxxxxxxx (tanpa spasi/simbol).</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Warna (hex)</label>
+                        <input type="text" id="f-umkm-color" value="${item ? item.color : '#1E4438'}" placeholder="#1E4438">
+                        <div class="help-text">Warna background jika gambar tidak tersedia</div>
+                    </div>
+                    <div class="form-group">
+                        <label>📷 Upload Foto Usaha</label>
+                        <input type="file" id="f-photo-input" accept="image/*">
+                        <div class="help-text">Gambar akan dikompres otomatis ke ukuran ~100-200KB</div>
+                        <div class="compress-progress" id="compress-progress">
+                            ⏳ Mengkompres gambar...
+                            <div class="bar" id="compress-bar"></div>
+                        </div>
+                        <div id="image-size-info" class="size-info"></div>
+                        <div id="image-preview-container" class="image-preview-container" style="${hasImage ? 'display:inline-block;' : 'display:none;'}">
+                            <img id="preview-img" src="${item?.imageUrl || ''}" alt="Preview">
+                            <button class="remove-image" onclick="removeImage()">✕</button>
+                        </div>
+                        ${hasImage ? `<div class="help-text">✅ Gambar saat ini tersimpan</div>` : ''}
+                    </div>
+                `;
+            } else if (type === 'perangkat') {
+                const item = editId ? data.perangkat.find(i => i.id === editId) : null;
+                title.textContent = editId ? '✏️ Edit Perangkat' : '➕ Tambah Perangkat';
+                const hasImage = item?.imageUrl && item.imageUrl.length > 0;
+                html = `
+                    <div class="form-group">
+                        <label>Jabatan <span style="color:red;">*</span></label>
+                        <input type="text" id="f-perangkat-role" value="${item ? item.role : ''}" placeholder="Contoh: Kaur Pembangunan" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama <span style="color:red;">*</span></label>
+                        <input type="text" id="f-perangkat-name" value="${item ? item.name : ''}" placeholder="Nama lengkap" required>
+                    </div>
+                    <div class="form-group">
+                        <label>📷 Upload Foto (opsional)</label>
+                        <input type="file" id="f-photo-input" accept="image/*">
+                        <div class="help-text">Gambar akan dikompres otomatis. Jika tidak diisi, akan ditampilkan inisial nama.</div>
+                        <div class="compress-progress" id="compress-progress">
+                            ⏳ Mengkompres gambar...
+                            <div class="bar" id="compress-bar"></div>
+                        </div>
+                        <div id="image-size-info" class="size-info"></div>
+                        <div id="image-preview-container" class="image-preview-container" style="${hasImage ? 'display:inline-block;' : 'display:none;'}">
+                            <img id="preview-img" src="${item?.imageUrl || ''}" alt="Preview">
+                            <button class="remove-image" onclick="removeImage()">✕</button>
+                        </div>
+                        ${hasImage ? `<div class="help-text">✅ Gambar saat ini tersimpan</div>` : ''}
+                    </div>
+                `;
+            } else if (type === 'kades') {
+                const item = data.kades;
+                title.textContent = '✏️ Edit Kepala Desa';
+                const hasImage = item?.imageUrl && item.imageUrl.length > 0;
+                html = `
+                    <div class="form-group">
+                        <label>Nama Kepala Desa <span style="color:red;">*</span></label>
+                        <input type="text" id="f-kades-name" value="${item ? item.name : ''}" placeholder="Nama lengkap" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Inisial (ditampilkan jika tanpa foto)</label>
+                        <input type="text" id="f-kades-initial" value="${item ? (item.photo || 'KS') : 'KS'}" maxlength="3" placeholder="KS">
+                    </div>
+                    <div class="form-group">
+                        <label>📷 Upload Foto Kepala Desa</label>
+                        <input type="file" id="f-photo-input" accept="image/*">
+                        <div class="help-text">Gambar akan dikompres otomatis ke ukuran ~100-200KB</div>
+                        <div class="compress-progress" id="compress-progress">
+                            ⏳ Mengkompres gambar...
+                            <div class="bar" id="compress-bar"></div>
+                        </div>
+                        <div id="image-size-info" class="size-info"></div>
+                        <div id="image-preview-container" class="image-preview-container" style="${hasImage ? 'display:inline-block;' : 'display:none;'}">
+                            <img id="preview-img" src="${item?.imageUrl || ''}" alt="Preview">
+                            <button class="remove-image" onclick="removeImage()">✕</button>
+                        </div>
+                        ${hasImage ? `<div class="help-text">✅ Gambar saat ini tersimpan</div>` : ''}
+                    </div>
+                `;
+            } else if (type === 'layanan') {
+                const item = editId ? data.layanan.find(i => i.id === editId) : null;
+                title.textContent = editId ? '✏️ Edit Layanan' : '➕ Tambah Layanan';
+                html = `
+                    <div class="form-group">
+                        <label>Icon (emoji)</label>
+                        <input type="text" id="f-layanan-icon" value="${item ? item.icon : '📄'}" placeholder="📄">
+                    </div>
+                    <div class="form-group">
+                        <label>Judul Layanan <span style="color:red;">*</span></label>
+                        <input type="text" id="f-layanan-title" value="${item ? item.title : ''}" placeholder="Surat Keterangan Domisili" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Deskripsi</label>
+                        <textarea id="f-layanan-desc" rows="2">${item ? item.desc : ''}</textarea>
+                    </div>
+                `;
+            }
+
+            body.innerHTML = html;
+            modal.classList.add('active');
+
+            const fileInput = document.getElementById('f-photo-input');
+            if (fileInput) {
+                const newFileInput = fileInput.cloneNode(true);
+                fileInput.parentNode.replaceChild(newFileInput, fileInput);
+                newFileInput.addEventListener('change', handleImageUpload);
+            }
+        }
+
+        // ============================================================
+        // 9. HANDLE IMAGE UPLOAD DENGAN KOMPRESI
+        // ============================================================
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/jpg'];
+            if (!validTypes.includes(file.type)) {
+                showToast('⚠️ Hanya file gambar (JPG, PNG, GIF, WEBP)', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            const progressEl = document.getElementById('compress-progress');
+            const barEl = document.getElementById('compress-bar');
+            const sizeInfoEl = document.getElementById('image-size-info');
+
+            if (progressEl) progressEl.classList.add('active');
+            if (barEl) barEl.style.width = '30%';
+
+            isCompressing = true;
+            document.getElementById('modal-save-btn').disabled = true;
+
+            try {
+                const result = await compressImage(file, 500, 400, 0.7);
+
+                if (barEl) barEl.style.width = '100%';
+
+                tempCompressedImage = result.dataUrl;
+
+                if (sizeInfoEl) {
+                    const originalKB = (result.originalSize / 1024).toFixed(0);
+                    const compressedKB = (result.compressedSize / 1024).toFixed(0);
+                    const ratio = (result.compressedSize / result.originalSize * 100).toFixed(1);
+                    sizeInfoEl.innerHTML = `
+                        <span class="original">📁 Original: ${originalKB}KB</span> →
+                        <span class="compressed">📦 Kompres: ${compressedKB}KB (${ratio}%)</span>
+                        <span style="margin-left:10px;font-size:11px;">${result.width}×${result.height}px</span>
+                    `;
+                }
+
+                const previewContainer = document.getElementById('image-preview-container');
+                const previewImg = document.getElementById('preview-img');
+                if (previewContainer && previewImg) {
+                    previewImg.src = result.dataUrl;
+                    previewContainer.style.display = 'inline-block';
+                }
+
+                showToast(`✅ Gambar berhasil dikompres! ${(result.originalSize/1024).toFixed(0)}KB → ${(result.compressedSize/1024).toFixed(0)}KB`, 'success');
+
+            } catch (error) {
+                console.error('Compress error:', error);
+                showToast('❌ Gagal kompres gambar: ' + error.message, 'error');
+            } finally {
+                isCompressing = false;
+                document.getElementById('modal-save-btn').disabled = false;
+                if (progressEl) progressEl.classList.remove('active');
+                if (barEl) barEl.style.width = '0%';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('modal').classList.remove('active');
+            currentModalType = null;
+            currentEditId = null;
+            tempCompressedImage = null;
+            isCompressing = false;
+        }
+
+        function removeImage() {
+            tempCompressedImage = null;
+            const previewContainer = document.getElementById('image-preview-container');
+            const fileInput = document.getElementById('f-photo-input');
+            const sizeInfo = document.getElementById('image-size-info');
+
+            if (previewContainer) previewContainer.style.display = 'none';
+            if (fileInput) fileInput.value = '';
+            if (sizeInfo) sizeInfo.innerHTML = '';
+
+            const removeFlag = document.getElementById('f-remove-image');
+            if (!removeFlag) {
+                const hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.id = 'f-remove-image';
+                hidden.value = 'true';
+                document.getElementById('modal-body').appendChild(hidden);
+            } else {
+                removeFlag.value = 'true';
+            }
+            showToast('🗑️ Gambar akan dihapus saat disimpan');
+        }
+
+        // ============================================================
+        // 10. SAVE MODAL
+        // ============================================================
+        function saveModal() {
+            if (isCompressing) {
+                showToast('⏳ Tunggu kompresi selesai!', 'warning');
+                return;
+            }
+
+            if (currentModalType === 'umkm') {
+                const nameInput = document.getElementById('f-umkm-name');
+                const categoryInput = document.getElementById('f-umkm-category');
+                const descInput = document.getElementById('f-umkm-desc');
+                const mapsInput = document.getElementById('f-umkm-maps');
+                const waInput = document.getElementById('f-umkm-wa');
+                const colorInput = document.getElementById('f-umkm-color');
+
+                const name = nameInput ? nameInput.value.trim() : '';
+                const category = categoryInput ? categoryInput.value.trim() : 'UMKM Warga';
+                const desc = descInput ? descInput.value.trim() : '';
+                const mapsUrl = mapsInput ? mapsInput.value.trim() : '';
+                const waNumber = waInput ? waInput.value.trim() : '';
+                const color = colorInput ? colorInput.value.trim() : '#1E4438';
+                const removeImageFlag = document.getElementById('f-remove-image')?.value === 'true';
+
+                if (!name) {
+                    showToast('⚠️ Nama usaha wajib diisi!', 'error');
+                    nameInput?.focus();
+                    return;
+                }
+
+                let imageUrl = null;
+
+                if (tempCompressedImage) {
+                    imageUrl = tempCompressedImage;
+                    console.log('✅ Menggunakan gambar terkompres');
+                } else if (!removeImageFlag && currentEditId) {
+                    const existing = data.umkm.find(i => i.id === currentEditId);
+                    if (existing && existing.imageUrl) {
+                        imageUrl = existing.imageUrl;
+                        console.log('✅ Mempertahankan gambar lama');
+                    }
+                }
+
+                if (currentEditId) {
+                    const idx = data.umkm.findIndex(i => i.id === currentEditId);
+                    if (idx !== -1) {
+                        data.umkm[idx] = { ...data.umkm[idx], name, category, desc, mapsUrl, waNumber, color, imageUrl };
+                    }
+                } else {
+                    const maxId = data.umkm.reduce((max, i) => Math.max(max, i.id || 0), 0);
+                    data.umkm.push({ id: maxId + 1, name, category, desc, mapsUrl, waNumber, color, imageUrl });
+                }
+
+                if (saveData(data)) {
+                    showToast('✅ UMKM berhasil disimpan!');
+                }
+
+            } else if (currentModalType === 'perangkat') {
+                const roleInput = document.getElementById('f-perangkat-role');
+                const nameInput = document.getElementById('f-perangkat-name');
+                const role = roleInput ? roleInput.value.trim() : '';
+                const name = nameInput ? nameInput.value.trim() : '';
+                const removeImageFlag = document.getElementById('f-remove-image')?.value === 'true';
+
+                if (!role || !name) {
+                    showToast('⚠️ Jabatan dan nama wajib diisi!', 'error');
+                    return;
+                }
+
+                let imageUrl = null;
+                if (tempCompressedImage) {
+                    imageUrl = tempCompressedImage;
+                } else if (!removeImageFlag && currentEditId) {
+                    const existing = data.perangkat.find(i => i.id === currentEditId);
+                    if (existing && existing.imageUrl) imageUrl = existing.imageUrl;
+                }
+
+                if (currentEditId) {
+                    const idx = data.perangkat.findIndex(i => i.id === currentEditId);
+                    if (idx !== -1) {
+                        data.perangkat[idx] = { ...data.perangkat[idx], role, name, imageUrl };
+                    }
+                } else {
+                    const maxId = data.perangkat.reduce((max, i) => Math.max(max, i.id || 0), 0);
+                    data.perangkat.push({ id: maxId + 1, role, name, imageUrl });
+                }
+                if (saveData(data)) {
+                    showToast('✅ Perangkat berhasil disimpan!');
+                }
+
+            } else if (currentModalType === 'kades') {
+                const nameInput = document.getElementById('f-kades-name');
+                const initialInput = document.getElementById('f-kades-initial');
+                const name = nameInput ? nameInput.value.trim() : '';
+                const photo = initialInput ? (initialInput.value.trim() || 'KS') : 'KS';
+                const removeImageFlag = document.getElementById('f-remove-image')?.value === 'true';
+
+                if (!name) {
+                    showToast('⚠️ Nama Kepala Desa wajib diisi!', 'error');
+                    return;
+                }
+
+                let imageUrl = null;
+                if (tempCompressedImage) {
+                    imageUrl = tempCompressedImage;
+                } else if (!removeImageFlag && data.kades.imageUrl) {
+                    imageUrl = data.kades.imageUrl;
+                }
+
+                data.kades = { name, photo, imageUrl };
+                if (saveData(data)) {
+                    showToast('✅ Kepala Desa berhasil disimpan!');
+                }
+
+            } else if (currentModalType === 'layanan') {
+                const iconInput = document.getElementById('f-layanan-icon');
+                const titleInput = document.getElementById('f-layanan-title');
+                const descInput = document.getElementById('f-layanan-desc');
+
+                const icon = iconInput ? iconInput.value.trim() : '📄';
+                const title = titleInput ? titleInput.value.trim() : '';
+                const desc = descInput ? descInput.value.trim() : '';
+
+                if (!title) {
+                    showToast('⚠️ Judul layanan wajib diisi!', 'error');
+                    return;
+                }
+
+                if (currentEditId) {
+                    const idx = data.layanan.findIndex(i => i.id === currentEditId);
+                    if (idx !== -1) {
+                        data.layanan[idx] = { ...data.layanan[idx], icon, title, desc };
+                    }
+                } else {
+                    const maxId = data.layanan.reduce((max, i) => Math.max(max, i.id || 0), 0);
+                    data.layanan.push({ id: maxId + 1, icon, title, desc });
+                }
+                if (saveData(data)) {
+                    showToast('✅ Layanan berhasil disimpan!');
+                }
+            }
+
+            closeModal();
+            renderAll();
+        }
+
+        // ============================================================
+        // 11. CRUD FUNCTIONS
+        // ============================================================
+        function editUMKM(id) { openModal('umkm', id); }
+        function deleteUMKM(id) {
+            if (confirm('Hapus UMKM ini?')) {
+                data.umkm = data.umkm.filter(i => i.id !== id);
+                saveData(data);
+                renderAll();
+                showToast('🗑️ UMKM dihapus');
+            }
+        }
+
+        function editPerangkat(id) { openModal('perangkat', id); }
+        function deletePerangkat(id) {
+            if (confirm('Hapus perangkat ini?')) {
+                data.perangkat = data.perangkat.filter(i => i.id !== id);
+                saveData(data);
+                renderAll();
+                showToast('🗑️ Perangkat dihapus');
+            }
+        }
+
+        function editLayanan(id) { openModal('layanan', id); }
+        function deleteLayanan(id) {
+            if (confirm('Hapus layanan ini?')) {
+                data.layanan = data.layanan.filter(i => i.id !== id);
+                saveData(data);
+                renderAll();
+                showToast('🗑️ Layanan dihapus');
+            }
+        }
+
+        function editKades() {
+            openModal('kades');
+        }
+
+        function saveWANumber() {
+            const wa = document.getElementById('wa-number').value.trim();
+            if (wa) {
+                data.waNumber = wa;
+                saveData(data);
+                showToast('✅ Nomor WhatsApp disimpan!');
+            } else {
+                showToast('Masukkan nomor WhatsApp yang valid', 'error');
+            }
+        }
+
+        function saveUmum() {
+            const heroDesc = document.getElementById('hero-desc').value;
+            const umkmDesc = document.getElementById('umkm-desc').value;
+            data.umum = { heroDesc, umkmDesc };
+            saveData(data);
+            showToast('✅ Info umum disimpan!');
+        }
+
+        function resetData() {
+            if (confirm('⚠️ Yakin ingin mereset semua data ke default? Semua UMKM akan terhapus.')) {
+                data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+                saveData(data);
+                renderAll();
+                showToast('🔄 Data direset ke default');
+            }
+        }
+
+        // ============================================================
+        // 12. EXPORT / BACKUP
+        // ============================================================
+        function exportData() {
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `saptorenggo_backup_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('📥 Backup berhasil diunduh!');
+        }
+
+        function restoreData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const restored = JSON.parse(e.target.result);
+                    if (restored.umkm && restored.perangkat && restored.layanan) {
+                        data = restored;
+                        saveData(data);
+                        renderAll();
+                        showToast('📤 Data berhasil direstore!');
+                    } else {
+                        showToast('File backup tidak valid!', 'error');
+                    }
+                } catch (err) {
+                    showToast('Gagal membaca file backup!', 'error');
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // ============================================================
+        // 13. INIT
+        // ============================================================
+        renderAll();
+
+        document.getElementById('modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        console.log('✅ Admin Panel Saptorenggo siap digunakan!');
+        console.log('📦 Data tersimpan di LocalStorage.');
+        console.log('📸 Gambar dikompres otomatis (500x400px, quality 70%)');
+    </script>
+</body>
+</html>
