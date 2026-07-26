@@ -444,9 +444,46 @@
   </div>
 </footer>
 
-<script>
+<script type="module">
 // ============================================================
-// 1. AMBIL DATA DARI LOCALSTORAGE (dari admin panel)
+// 0. FIREBASE (penyimpanan cloud, supaya sinkron di semua device)
+// ============================================================
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// >>> GANTI dengan config project Firebase kamu (lihat panduan dari asisten) <<<
+const firebaseConfig = {
+    apiKey: "AIzaSyDTPA-JGru5PEtCuvcUCo9R8Sf0P0C7B_w",
+    authDomain: "umbbmsaptorenggo-ee525.firebaseapp.com",
+    projectId: "umbbmsaptorenggo-ee525",
+    storageBucket: "umbbmsaptorenggo-ee525.firebasestorage.app",
+    messagingSenderId: "620542016414",
+    appId: "1:620542016414:web:1a2994d9210d56fed8348f"
+};
+
+let db = null;
+try {
+    const app = initializeApp(firebaseConfig);
+    db = getFirestore(app);
+} catch (e) {
+    console.warn('Firebase belum dikonfigurasi, memakai data lokal/default saja.', e);
+}
+
+const SITE_DOC = ['site', 'saptorenggo'];
+
+async function fetchCloudData() {
+    if (!db) return null;
+    try {
+        const snap = await getDoc(doc(db, ...SITE_DOC));
+        return snap.exists() ? snap.data() : null;
+    } catch (e) {
+        console.warn('Gagal mengambil data dari cloud, memakai data lokal/default.', e);
+        return null;
+    }
+}
+
+// ============================================================
+// 1. AMBIL DATA DARI LOCALSTORAGE (cache, ditampilkan sambil menunggu cloud)
 // ============================================================
 function getWebsiteData() {
     try {
@@ -680,7 +717,22 @@ function renderAll() {
 }
 
 renderAll();
-console.log('✅ Website Saptorenggo siap!');
+console.log('✅ Website Saptorenggo siap (data lokal/default)!');
+
+// ============================================================
+// 6. AMBIL DATA TERBARU DARI CLOUD (FIRESTORE) LALU RENDER ULANG
+// ============================================================
+(async function syncFromCloud() {
+    const cloudData = await fetchCloudData();
+    if (cloudData) {
+        data = { ...defaultData, ...cloudData };
+        if (!data.umkm) data.umkm = [];
+        try { localStorage.setItem('saptorenggo_data', JSON.stringify(data)); } catch (e) {}
+        renderAll();
+        console.log('☁️ Data cloud dimuat & ditampilkan.');
+    }
+})();
+
 console.log('💡 Untuk mengelola konten, buka admin.html');
 </script>
 </body>
